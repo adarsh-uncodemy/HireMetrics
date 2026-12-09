@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HireMetrics Students Guide: HR Attrition Dashboard with the MERN Stack</title>
+<meta name="description" content="A beginner-friendly guide to HireMetrics, a MERN stack HR attrition dashboard: setup, schema, APIs, analytics logic, charts and viva questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress"></div>
+<button class="menu-toggle" id="menuBtn" aria-label="Open menu"><span></span></button>
+<div class="overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Guide navigation">
+  <div class="sb-top">
+    <a class="logo" href="#top">Hire<span>Metrics</span></a>
+    <span class="logo-tag">Students Guide · MERN Stack</span>
+  </div>
+  <nav class="sb-links" id="nav">
+    <div class="grp">Start here</div>
+    <a href="#overview"><i>01</i>Overview</a>
+    <a href="#architecture"><i>02</i>Architecture</a>
+    <div class="grp">Build it</div>
+    <a href="#structure"><i>03</i>Folder structure</a>
+    <a href="#setup"><i>04</i>Setup steps</a>
+    <div class="grp">Data &amp; API</div>
+    <a href="#schema"><i>05</i>Database schema</a>
+    <a href="#api"><i>06</i>API explorer</a>
+    <a href="#logic"><i>07</i>Analytics logic</a>
+    <div class="grp">Dashboard</div>
+    <a href="#playground"><i>08</i>Live playground</a>
+    <a href="#charts"><i>09</i>Charts explained</a>
+    <div class="grp">Wrap up</div>
+    <a href="#viva"><i>10</i>Viva questions</a>
+    <a href="#errors"><i>11</i>Common errors</a>
+    <a href="#future"><i>12</i>Future scope</a>
+  </nav>
+  <div class="sb-bottom">
+    <a class="btn pri" href="https://github.com/Bhawni-jha/hire-matrics" target="_blank" rel="noopener">View GitHub repo</a>
+  </div>
+</aside>
+
+<div class="main" id="main">
+<header class="top" id="top">
+  <div class="wrap">
+    <div class="crumb">Guides / Data Analytics / HireMetrics</div>
+    <div class="top-grid">
+      <div>
+        <p class="eyebrow">MERN project for students</p>
+        <h1>Find out <em>who leaves</em> your company, and why.</h1>
+        <p class="lead">HireMetrics is an HR attrition dashboard. It shows which departments lose the most employees and how salary relates to attrition. This guide walks you through building, running and explaining it.</p>
+        <div class="cta">
+          <a class="btn pri" href="#setup">Start setup</a>
+          <a class="btn" href="#playground">Try the playground</a>
+        </div>
+      </div>
+      <div class="tiles" aria-label="Project at a glance">
+        <div class="tile"><b>4</b><span>Technologies: MongoDB, Express, React, Node</span></div>
+        <div class="tile"><b>6</b><span>Analytics API endpoints</span></div>
+        <div class="tile"><b>1,200</b><span>Demo employees seeded automatically</span></div>
+        <div class="tile"><b>7</b><span>Dashboard charts and views</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="overview">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">01</div><div><p class="eyebrow">Overview</p><h2>What does HireMetrics answer?</h2><p class="lead">Two business questions drive everything in this project.</p></div></div>
+    <div class="bento">
+      <div class="card hl b3"><span class="ico">🏢</span><h3>Which department loses the most people?</h3><p>Attrition rate is calculated per department and ranked, so HR sees the weakest spot at a glance.</p></div>
+      <div class="card hl b3"><span class="ico">💰</span><h3>How does salary affect attrition?</h3><p>Employees are grouped into salary bands, and the dashboard compares the pay of people who left with those who stayed.</p></div>
+      <div class="card b2"><span class="ico">📈</span><h3>KPI cards</h3><p>Total, active, left, attrition rate and average salaries.</p></div>
+      <div class="card b2"><span class="ico">🔎</span><h3>Employee explorer</h3><p>Search, filter by status and page through every record.</p></div>
+      <div class="card b2"><span class="ico">🧰</span><h3>Tech stack</h3><div class="chips"><span class="chip">MongoDB</span><span class="chip">Express</span><span class="chip">React</span><span class="chip">Node.js</span><span class="chip">Recharts</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">02</div><div><p class="eyebrow">Architecture</p><h2>How the pieces talk to each other</h2><p class="lead">The browser never touches the database. Every request goes through the Express API.</p></div></div>
+    <div class="pipe">
+      <div class="card node"><b>React + Vite</b>Dashboard UI and charts<br><span class="tiny">localhost:5173</span></div>
+      <div class="arrow">→</div>
+      <div class="card node"><b>Express API</b>Routes and aggregation logic<br><span class="tiny">localhost:5000</span></div>
+      <div class="arrow">→</div>
+      <div class="card node"><b>MongoDB</b>Employee collection via Mongoose<br><span class="tiny">hiremetrics database</span></div>
+    </div>
+    <p class="note">Vite proxies every <code>/api</code> request to port 5000, so the frontend can call <code>fetch("/api/...")</code> without any CORS setup.</p>
+  </div>
+</section>
+
+<section id="structure">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">03</div><div><p class="eyebrow">Folder structure</p><h2>Where everything lives</h2></div></div>
+    <div class="card tree">
+      <div class="tr dir"><code>hire-matrics/</code><span>Project root</span></div>
+      <div class="tr dir d1"><code>server/</code><span>Backend (Node + Express)</span></div>
+      <div class="tr d2"><code>models/Employee.js</code><span>Mongoose schema for employees</span></div>
+      <div class="tr d2"><code>routes/analytics.js</code><span>Aggregation endpoints for charts and KPIs</span></div>
+      <div class="tr d2"><code>routes/employees.js</code><span>CRUD, search, filter, pagination</span></div>
+      <div class="tr d2"><code>seed.js</code><span>Generates 1,200 demo employees</span></div>
+      <div class="tr d2"><code>server.js</code><span>App entry: connects DB and mounts routes</span></div>
+      <div class="tr dir d1"><code>client/</code><span>Frontend (React + Vite)</span></div>
+      <div class="tr d2"><code>vite.config.js</code><span>Dev server and <code>/api</code> proxy</span></div>
+      <div class="tr d2"><code>src/App.jsx</code><span>Main page: filter, KPIs, insight banner</span></div>
+      <div class="tr d2"><code>src/components/</code><span>KpiCards, charts, EmployeeTable</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">04</div><div><p class="eyebrow">Setup steps</p><h2>Run it on your machine</h2><p class="lead">Click any command to copy it. You need Node.js 18 or newer.</p></div></div>
+    <ol class="tl">
+      <li><b class="n">1</b><h3>Start the backend</h3>
+        <div class="cmd"><span class="k">cd</span> server
+npm install
+<span class="k">copy</span> .env.example .env   <span class="c"># macOS/Linux: cp .env.example .env</span>
+npm run seed               <span class="c"># optional: seed your configured MongoDB</span>
+npm run dev                <span class="c"># http://localhost:5000</span></div>
+        <p class="note">Use a local MongoDB or put an Atlas URI in <code>.env</code>. If MongoDB is unavailable, the server starts an embedded database and seeds 1,200 demo employees automatically.</p></li>
+      <li><b class="n">2</b><h3>Start the frontend</h3>
+        <div class="cmd"><span class="k">cd</span> client
+npm install
+npm run dev                <span class="c"># http://localhost:5173</span></div></li>
+      <li><b class="n">3</b><h3>Open the dashboard</h3><p>Visit <code>http://localhost:5173</code>. Pick a department in the top filter to update every chart.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="schema">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">05</div><div><p class="eyebrow">Database schema</p><h2>The Employee document</h2><p class="lead">One collection holds everything. Salary is stored in LPA (lakhs per annum).</p></div></div>
+    <div class="tw"><table>
+      <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+      <tr><td class="f">empId</td><td>String, unique</td><td>Employee ID such as HM0001</td></tr>
+      <tr><td class="f">name, role</td><td>String</td><td>Employee name and job title</td></tr>
+      <tr><td class="f">department</td><td>String, indexed</td><td>Sales, Support, Marketing, Engineering, Finance, HR, Operations</td></tr>
+      <tr><td class="f">annualSalary</td><td>Number</td><td>Salary in LPA</td></tr>
+      <tr><td class="f">experienceYears</td><td>Number</td><td>Total years of experience</td></tr>
+      <tr><td class="f">joinDate</td><td>Date</td><td>When the employee joined</td></tr>
+      <tr><td class="f">status</td><td>Active | Left, indexed</td><td>Whether the employee is still with the company</td></tr>
+      <tr><td class="f">exitDate, exitReason</td><td>Date, String</td><td>Filled only when status is Left</td></tr>
+      <tr><td class="f">performanceRating</td><td>1 to 5</td><td>Latest rating</td></tr>
+      <tr><td class="f">satisfaction</td><td>1 to 10</td><td>Job satisfaction score</td></tr>
+    </table></div>
+    <p class="note">Using your own data? Replace the sample records in <code>server/seed.js</code> or import a CSV into the <code>Employee</code> collection with the same fields.</p>
+  </div>
+</section>
+
+<section id="api" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">06</div><div><p class="eyebrow">API explorer</p><h2>Click an endpoint to see its response</h2><p class="lead">Sample responses are illustrative. Your seeded numbers will differ slightly.</p></div></div>
+    <div class="api">
+      <div class="eps" id="eps" role="tablist"></div>
+      <div><div class="resp-h" id="respHead"></div><pre class="resp" id="resp"></pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="logic">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">07</div><div><p class="eyebrow">Analytics logic</p><h2>How attrition is calculated</h2></div></div>
+    <div class="formula">Attrition % = (Employees Left ÷ Total Employees) × 100</div>
+    <div class="grid2">
+      <div>
+        <h3>Department grouping</h3>
+        <p>MongoDB’s aggregation pipeline groups employees by department and counts how many have <code>status: "Left"</code>.</p>
+        <div class="cmd"><span class="k">Employee.aggregate</span>([
+  { $group: {
+      _id: '$department',
+      total: { $sum: 1 },
+      left: { $sum: { $cond:
+        [{ $eq: ['$status','Left'] }, 1, 0] } }
+  }},
+  { $project: { attritionRate: { $round: [
+      { $multiply: [{ $divide:
+        ['$left','$total'] }, 100] }, 1] } } },
+  { $sort: { attritionRate: -1 } }
+])</div>
+      </div>
+      <div>
+        <h3>Salary bands with $bucket</h3>
+        <p>Employees are sorted into six salary ranges, then the same left-versus-total ratio is applied to each range.</p>
+        <div class="tw"><table>
+          <tr><th>Band</th><th>Range (LPA)</th></tr>
+          <tr><td>1</td><td>0 to 3</td></tr><tr><td>2</td><td>3 to 5</td></tr><tr><td>3</td><td>5 to 8</td></tr>
+          <tr><td>4</td><td>8 to 12</td></tr><tr><td>5</td><td>12 to 20</td></tr><tr><td>6</td><td>20 and above</td></tr>
+        </table></div>
+        <p class="tiny" style="margin-top:10px">Example: 68 of 200 Sales employees left, so 68 ÷ 200 × 100 = 34%.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="playground" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">08</div><div><p class="eyebrow">Live playground</p><h2>Calculate and compare</h2><p class="lead">Try the formula yourself, then flip between the two views the dashboard is built around.</p></div></div>
+    <div class="play">
+      <div class="card">
+        <h3>Attrition calculator</h3>
+        <label class="field">Total employees<input id="inTotal" type="number" min="1" value="200"></label>
+        <label class="field">Employees who left<input id="inLeft" type="number" min="0" value="68"></label>
+        <div class="big" id="outRate">34%</div>
+        <span class="badge hi" id="outBadge">High attrition</span>
+      </div>
+      <div class="card">
+        <div class="tabs">
+          <button class="tab" data-view="dept" aria-pressed="true">By department</button>
+          <button class="tab" data-view="band" aria-pressed="false">By salary band</button>
+        </div>
+        <div class="bars" id="bars" aria-live="polite"></div>
+        <p class="tiny" style="margin-top:12px">Illustrative sample values. Lower salary bands show higher attrition.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="charts">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">09</div><div><p class="eyebrow">Charts explained</p><h2>What each visual tells you</h2></div></div>
+    <div class="grid3">
+      <div class="card flat"><h3>Department attrition</h3><p class="tiny">Horizontal bar</p><p>The longest red bar is the department with the highest attrition rate.</p></div>
+      <div class="card flat"><h3>Salary vs attrition</h3><p class="tiny">Bar + line</p><p>Bars show headcount per band, the line shows attrition %. A falling line means pay matters.</p></div>
+      <div class="card flat"><h3>Avg salary: left vs active</h3><p class="tiny">Grouped bar</p><p>Shows how much lower the pay of leavers was in each department.</p></div>
+      <div class="card flat"><h3>Salary vs experience</h3><p class="tiny">Scatter</p><p>Each dot is an employee. Red dots clustering low show underpaid exits.</p></div>
+      <div class="card flat"><h3>Monthly exits</h3><p class="tiny">Area chart</p><p>Reveals seasonal spikes, such as exits after appraisal cycles.</p></div>
+      <div class="card flat"><h3>Exit reasons</h3><p class="tiny">Donut</p><p>If “Better Salary Offer” leads, a compensation review is the first fix.</p></div>
+    </div>
+    <p class="note">Seed data is synthetic and built so that low pay raises attrition. For real conclusions, load your actual HR data.</p>
+  </div>
+</section>
+
+<section id="viva" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">10</div><div><p class="eyebrow">Viva questions</p><h2>Be ready to explain it</h2></div></div>
+    <input class="search" id="vivaSearch" type="search" placeholder="Search questions…" aria-label="Search viva questions">
+    <div id="vivaList">
+      <details><summary>What is the MERN stack?</summary><p>MongoDB for the database, Express as the backend framework, React for the UI and Node.js as the runtime. Everything is JavaScript.</p></details>
+      <details><summary>How is the attrition rate calculated?</summary><p>(Employees left ÷ total employees) × 100, computed in MongoDB with <code>$group</code> and <code>$project</code>.</p></details>
+      <details><summary>What is an aggregation pipeline?</summary><p>A chain of stages such as <code>$match</code>, <code>$group</code>, <code>$sort</code> and <code>$project</code> that transforms documents step by step into a result.</p></details>
+      <details><summary>Why use $bucket for salary?</summary><p>It splits a numeric field into ranges, so attrition can be compared across salary bands instead of individual salaries.</p></details>
+      <details><summary>What does the Vite proxy do?</summary><p>It forwards <code>/api</code> calls from port 5173 to the backend on port 5000, which avoids CORS problems and keeps URLs simple.</p></details>
+      <details><summary>Why Mongoose instead of the raw driver?</summary><p>It adds schemas, validation and convenient query helpers on top of MongoDB.</p></details>
+      <details><summary>Why Recharts?</summary><p>It is declarative, React-friendly and responsive, with bar, line, area, pie and scatter charts built in.</p></details>
+      <details><summary>What if MongoDB is not installed?</summary><p>The server falls back to an embedded database and seeds 1,200 demo employees automatically.</p></details>
+      <details><summary>How would you improve the project?</summary><p>Add JWT login for HR admins, CSV import, a prediction model for attrition risk and PDF or Excel export.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="errors">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">11</div><div><p class="eyebrow">Common errors</p><h2>Troubleshooting</h2></div></div>
+    <div class="tw"><table>
+      <tr><th>Symptom</th><th>Fix</th></tr>
+      <tr><td>Dashboard shows an API error</td><td>Make sure the backend is running on port 5000 and read its terminal logs.</td></tr>
+      <tr><td>Charts are empty</td><td>Run <code>npm run seed</code> in <code>server/</code> and refresh the page.</td></tr>
+      <tr><td>ECONNREFUSED 127.0.0.1:27017</td><td>Start your local MongoDB, or set a valid Atlas URI in <code>.env</code>.</td></tr>
+      <tr><td>Port 5000 already in use</td><td>Change <code>PORT</code> in <code>.env</code> and update the proxy target in <code>vite.config.js</code>.</td></tr>
+      <tr><td><code>npm install</code> fails</td><td>Use Node 18 or newer, delete <code>node_modules</code> and install again.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="future" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">12</div><div><p class="eyebrow">Future scope</p><h2>Where to take it next</h2></div></div>
+    <ul class="check">
+      <li>JWT login for HR admins</li>
+      <li>CSV upload for bulk import</li>
+      <li>Attrition prediction model</li>
+      <li>Export reports to PDF or Excel</li>
+      <li>Date-range and multi-filter support</li>
+      <li>Role-based dashboards for managers</li>
+    </ul>
+  </div>
+</section>
+
+<footer><div class="wrap">HireMetrics Students Guide · built for learning · <a href="https://github.com/Bhawni-jha/hire-matrics" target="_blank" rel="noopener">Source on GitHub</a></div></footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
